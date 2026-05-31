@@ -78,6 +78,9 @@ function App() {
   const medal = getMedal(score);
   const activeQuestions = quizQuestions.length ? quizQuestions : questions;
   const q = activeQuestions[current];
+  const visibleTerms = (q?.terms || []).filter((term) => {
+    return !q.question.toLowerCase().includes(term.toLowerCase());
+  });
   const durationMs = finished ? finalDurationMs : started ? Date.now() - (startRef.current || Date.now()) : 0;
 
   const topicStats = useMemo(() => {
@@ -319,9 +322,11 @@ function App() {
           <div><p className="eyebrow">{q.topic}</p><h1>{q.question}</h1></div>
           <span className="pill">{formatTime(durationMs)}</span>
         </div>
-        <div className="termsBox">
-          {q.terms.map((term) => <span key={term}>{term}</span>)}
-        </div>
+        {visibleTerms.length > 0 && (
+          <div className="termsBox">
+            {visibleTerms.map((term) => <span key={term}>{term}</span>)}
+          </div>
+        )}
         <div className="optionsGrid">
           {q.options.map((option, index) => {
             const reveal = selected !== null;
