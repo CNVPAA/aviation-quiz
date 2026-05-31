@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /leaderboard/{docId} {
+      allow read: if true;
+
+      allow create: if
+        request.resource.data.keys().hasOnly([
+          'name', 'group', 'score', 'total', 'percent', 'medal', 'durationMs', 'legalConsentAccepted', 'legalConsentVersion', 'createdAt'
+        ]) &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() >= 1 &&
+        request.resource.data.name.size() <= 40 &&
+        request.resource.data.group is string &&
+        request.resource.data.group.size() <= 40 &&
+        request.resource.data.score is int &&
+        request.resource.data.score >= 0 &&
+        request.resource.data.score <= 101 &&
+        request.resource.data.total == 101 &&
+        request.resource.data.percent is number &&
+        request.resource.data.percent >= 0 &&
+        request.resource.data.percent <= 100 &&
+        request.resource.data.medal in ['paper', 'bronze', 'silver', 'gold'] &&
+        request.resource.data.durationMs is number &&
+        request.resource.data.durationMs >= 0 &&
+        request.resource.data.durationMs <= 21600000 &&
+        request.resource.data.legalConsentAccepted == true &&
+        request.resource.data.legalConsentVersion is string &&
+        request.resource.data.legalConsentVersion.size() >= 1 &&
+        request.resource.data.legalConsentVersion.size() <= 80 &&
+        request.resource.data.createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+  }
+}
